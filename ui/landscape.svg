@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#191919"/><stop offset=".59" stop-color="#ddd"/><stop offset="1" stop-color="#555"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#363636"/><stop offset="1" stop-color="#bbb"/>
+    </linearGradient>
+    <pattern id="stripe" width="77" height="77" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="53" height="77" fill="white"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#sky)"/>
+  <circle cx="452" cy="338" r="165" fill="url(#stripe)"/>
+  <path fill="#898989" d="M0 462L140 387 231 441 263 431 355 498 410 485 466 502 544 440 584 448 703 351 750 370 944 202 1000 254V1000H0Z"/>
+  <path fill="url(#mist)" d="M0 330L81 390 106 395 186 465 214 469 370 587 489 557 617 495 720 507 899 420 1000 463V826H0Z"/>
+  <path fill="#393939" d="M0 663L96 617 147 633 259 603 453 651 564 622 630 573 717 562 879 446 1000 427V1000H0Z"/>
+  <path fill="#181818" d="M0 507L108 548 165 598 230 610 293 657 407 698 530 705 635 752 1000 770V1000H0Z"/>
+  <path fill="#080808" d="M0 805L246 781 416 728 609 691 697 623 738 617 879 506 1000 491V1000H0Z"/>
+</svg>

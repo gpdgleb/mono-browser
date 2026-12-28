@@ -1,0 +1,17 @@
+/target/
+/portable/
+/Mono-*-win64/
+/Mono*.zip
+/Mono-Setup-*.exe
+/latest.txt
+/ui/portrait.b64
+/installer/local.thumbprint
+*.pfx
+*.p12
+*.key
+*.pem
+.env*
+__pycache__/
+preferences.json
+home-picture.txt
+WebView/

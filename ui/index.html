@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; form-action 'none'; base-uri 'none'">
+<title>Mono</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="caption">
+    <button data-action="tabs" title="Все вкладки" class="app" data-icon="brand"></button>
+    <div id="tabs"></div>
+    <button data-action="new" title="Новая вкладка (Ctrl+T)" data-icon="plus"></button>
+    <div id="drag"></div>
+    <button data-action="privacy" id="incognito" hidden title="Об этом окне"><i data-icon="private"></i>Инкогнито</button>
+    <button data-action="min" title="Свернуть" data-icon="minus"></button>
+    <button data-action="max" title="Развернуть или восстановить" data-icon="square"></button>
+    <button data-action="quit" title="Закрыть окно" data-icon="cross"></button>
+  </div>
+  <nav>
+    <button data-action="back" title="Назад (Alt+←)" data-icon="back"></button>
+    <button data-action="forward" title="Вперёд (Alt+→)" data-icon="forward"></button>
+    <button data-action="reload" title="Обновить (Ctrl+R)" data-icon="reload"></button>
+    <button data-action="home" title="На главную (Alt+Home)" data-icon="home"></button>
+    <form id="omni">
+      <i id="kind" data-icon="search"></i>
+      <input spellcheck="false" autocomplete="off" aria-label="Адресная строка" id="address" placeholder="Введите адрес или поисковый запрос">
+      <button type="button" data-action="shield" title="Блокировка рекламы и трекеров"><i data-icon="shield"></i><sup hidden></sup></button>
+      <button type="button" data-action="star" title="Добавить в закладки (Ctrl+D)" data-icon="star"></button>
+    </form>
+    <button hidden id="install-store" type="button">Установить в Mono</button>
+    <div id="ext-pins"></div><button data-action="extensions" title="Расширения" data-icon="puzzle"></button>
+    <button data-action="downloads" title="Загрузки (Ctrl+J)" data-icon="download"></button>
+    <button data-action="bookmarks" title="Закладки (Ctrl+Shift+O)" data-icon="bookmark"></button>
+    <span class="divider"></span>
+    <button data-action="menu" title="Меню" data-icon="dots"></button>
+  </nav>
+  <div id="progress"></div>
+</header>
+<input id="picture-file" hidden type="file" accept="image/jpeg,image/png,image/webp">
+<main id="home">
+  <img id="portrait" alt="" draggable="false" src="/*PORTRAIT*/">
+  <section>
+    <h1><i data-icon="brand"></i>Mono</h1>
+    <div id="private-copy" hidden>Инкогнито · История этого окна не сохраняется</div>
+    <form id="search">
+      <i data-icon="search"></i>
+      <input id="query" aria-label="Поиск" autocomplete="off" spellcheck="false">
+      <button title="Перейти" data-icon="forward"></button>
+    </form>
+    <div id="links"></div>
+  </section>
+  <footer>
+    <button data-action="eco"></button>
+    <button data-action="settings" title="Настроить Mono"><i data-icon="tune"></i>Настроить</button>
+  </footer>
+</main>
+<div id="loading" hidden><i data-icon="brand"></i></div>
+<aside hidden>
+  <div class="heading"><h2></h2><button data-action="dismiss" title="Закрыть" data-icon="cross"></button></div>
+  <div id="items"></div>
+</aside>
+<dialog aria-labelledby="edit-title">
+  <form id="edit" novalidate>
+    <div class="heading"><h2 id="edit-title">Новый ярлык</h2>
+      <button type="button" data-action="cancel" data-icon="cross" aria-label="Закрыть"></button>
+    </div>
+    <label>Название<input id="label" placeholder="Например, YouTube" maxlength="26" autofocus autocomplete="off"></label>
+    <label>Адрес сайта<input id="link" required placeholder="example.com" inputmode="url" spellcheck="false" autocomplete="off" aria-describedby="error"></label>
+    <div id="error" role="alert"></div>
+    <div class="actions">
+      <button type="button" id="remove">Удалить</button>
+      <button type="button" data-action="cancel">Отмена</button>
+      <button class="primary">Готово</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*JS*/</script>
+</body>
+</html>
