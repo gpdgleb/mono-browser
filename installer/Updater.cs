@@ -8,7 +8,7 @@ using System.Threading;
 
 
 internal static class Updater {
-    internal static readonly Version Current = new Version("0.7.2");
+    internal static readonly Version Current = new Version("0.7.3");
     static readonly string Profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MonoBrowser");
     static readonly string Inbox = Path.Combine(Profile, "Updates");
     internal const string GitHub="https://github.com/gpdgleb/mono-browser-releases/releases/latest/download/";

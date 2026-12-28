@@ -25,7 +25,7 @@ function extCommand(action,ext=''){send('extensions',{action,ext})}
 function extensionMessage(m){
   if(m.event==='storeError'||m.event==='storeCancel'){
     storeBusy=false;paintStore();
-    note(m.event==='storeError'?'Загрузка или проверка не удалась. Нужен Manifest V3 до 32 МБ.':'Установка отменена');return true;
+    note(m.event==='storeError'?m.message:'Установка отменена');return true;
   }
   if(m.event==='extDone'&&storeBusy){
     storeBusy=false;paintStore();if(m.ok)note('Расширение установлено');

@@ -1,9 +1,9 @@
 ﻿[Setup]
 AppId=MonoBrowser.Desktop
 AppName=Mono Browser
-AppVersion=0.7.2
-AppVerName=Mono Browser 0.7.2
-VersionInfoVersion=0.7.2.0
+AppVersion=0.7.3
+AppVerName=Mono Browser 0.7.3
+VersionInfoVersion=0.7.3.0
 VersionInfoDescription=Установка Mono Browser
 DefaultDirName={localappdata}\Programs\Mono Browser
 DefaultGroupName=Mono Browser
@@ -17,7 +17,7 @@ MinVersion=10.0
 LicenseFile=Agreement.txt
 UninstallDisplayIcon={app}\Mono.exe
 OutputDir=..
-OutputBaseFilename=Mono-Setup-0.7.2-x64
+OutputBaseFilename=Mono-Setup-0.7.3-x64
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern dark hidebevels includetitlebar

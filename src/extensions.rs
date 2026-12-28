@@ -57,7 +57,7 @@ fn extract(file: impl Read + io::Seek, root: &Path, store: bool) -> io::Result<(
     ));
     fs::create_dir(&dir)?;
     let package = Package(Some(dir.clone()));
-    let mut left = 64u64 << 20;
+    let mut left = if store { 512u64 << 20 } else { 64u64 << 20 };
     let mut manifests = Vec::new();
     for i in 0..zip.len() {
         let entry = zip.by_index(i)?;
@@ -79,12 +79,12 @@ fn extract(file: impl Read + io::Seek, root: &Path, store: bool) -> io::Result<(
         }
         let path = dir.join(name);
         if entry.size() > left {
-            return Err(bad());
+            return Err(io::ErrorKind::FileTooLarge.into());
         }
         fs::create_dir_all(path.parent().unwrap())?;
         let mut out = fs::File::create_new(&path)?;
         let n = io::copy(&mut entry.take(left + 1), &mut out)?;
-        left = left.checked_sub(n).ok_or_else(bad)?;
+        left = left.checked_sub(n).ok_or(io::ErrorKind::FileTooLarge)?;
         if path.file_name().is_some_and(|n| n == "manifest.json") {
             manifests.push(path)
         }
@@ -212,17 +212,31 @@ pub unsafe fn command(
 }
 
 pub type Pending = (PathBuf, Package, Value);
-pub fn download(id: &str, root: &Path) -> io::Result<Pending> {
+pub fn download(id: &str, root: &Path) -> std::result::Result<Pending, &'static str> {
     let (bytes, key) = crate::store::fetch(id)?;
-    let (path, package) = extract(io::Cursor::new(bytes), root, true)?;
+    let (path, package) =
+        extract(io::Cursor::new(bytes), root, true).map_err(|e| match e.kind() {
+            io::ErrorKind::FileTooLarge => "После распаковки расширение больше 512 МиБ.",
+            io::ErrorKind::StorageFull => "Недостаточно места на диске.",
+            _ => "Не удалось распаковать расширение. Проверьте место на диске.",
+        })?;
+    let invalid = "Не удалось прочитать manifest.json.";
     let file = path.join("manifest.json");
-    let mut m: Value = serde_json::from_slice(&fs::read(&file)?)?;
+    let mut raw = Vec::new();
+    fs::File::open(&file)
+        .and_then(|f| f.take(512 * 1024 + 1).read_to_end(&mut raw))
+        .map_err(|_| invalid)?;
+    if raw.len() > 512 * 1024 {
+        return Err(invalid);
+    }
+    let mut m: Value = serde_json::from_slice(&raw).map_err(|_| invalid)?;
     if !m.is_object() || m["manifest_version"] != 3 {
-        return Err(io::ErrorKind::InvalidData.into());
+        return Err("Требуется расширение Manifest V3.");
     }
     m["key"] = json!(key);
-    fs::write(file, serde_json::to_vec(&m)?)?;
-    let mut meta = metadata(&path)?;
+    fs::write(file, serde_json::to_vec(&m).map_err(|_| invalid)?)
+        .map_err(|_| "Не удалось сохранить manifest.json.")?;
+    let mut meta = metadata(&path).map_err(|_| invalid)?;
     meta["store"] = json!(id);
     meta["matches"] = json!(m["content_scripts"]
         .as_array()

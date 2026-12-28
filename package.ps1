@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
     & .\build.ps1
-    $package = 'Mono-0.7.2-win64'
+    $package = 'Mono-0.7.3-win64'
     New-Item -ItemType Directory -Force -Path $package | Out-Null
     $files = @('target\release\Mono.exe','README.md','GUIDE.md','ThirdParty.txt','memory.ps1','installer\LICENSE.txt','installer\NOTICE.txt','installer\Agreement.txt')
     if (Test-Path 'target\release\WebView2Loader.dll') {

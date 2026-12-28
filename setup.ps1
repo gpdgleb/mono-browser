@@ -50,8 +50,8 @@ try {
     Set-MonoSignature target\MonoUpdate.exe
     & $compiler /Q installer\Mono.iss
     if ($LASTEXITCODE) {throw 'Installer compilation failed'}
-    Set-MonoSignature Mono-Setup-0.7.2-x64.exe
-    New-MonoManifest '0.7.2'
+    Set-MonoSignature Mono-Setup-0.7.3-x64.exe
+    New-MonoManifest '0.7.3'
     $rsa.Dispose()
 } finally {
     Pop-Location

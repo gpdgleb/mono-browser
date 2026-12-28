@@ -70,7 +70,7 @@ s=p.read_text('utf8')
 s=s[:s.index("fn profile()")]+ 'fn profile()->PathBuf{ PathBuf::from(r"'+str(work/'profile')+'") }\n'+s[s.index("unsafe fn run()"):]
 p.write_text(s,'utf8')
 with (work/'ui/browser.js').open('a',encoding='utf8') as f:
- f.write('\nconst testStore='+json.dumps('--store' in sys.argv)+';\nconst benchmarkBackground='+json.dumps(background)+';\n'+(root/'tools'/('smoke.js' if smoke else 'bench.js')).read_text('utf8').replace('PORT',str(server.server_port)).replace('127.0.0.1:', '127.0.0."+i+":' if '--distinct' in sys.argv else '127.0.0.1:'))
+ f.write('\nconst testStore='+json.dumps('--store' in sys.argv)+';\nconst testAdblock='+json.dumps('--adblock' in sys.argv)+';\nconst benchmarkBackground='+json.dumps(background)+';\n'+(root/'tools'/('smoke.js' if smoke else 'bench.js')).read_text('utf8').replace('PORT',str(server.server_port)).replace('127.0.0.1:', '127.0.0."+i+":' if '--distinct' in sys.argv else '127.0.0.1:'))
 subprocess.run(['cargo','build','--release','--locked','--target-dir',str(root/'target')],cwd=work,check=True)
 shutil.copyfile(root/'target/release/MonoBench.exe',work/'Mono.exe')
 loader=root/'target/release/WebView2Loader.dll'
@@ -82,7 +82,7 @@ if smoke:
   if report.exists():report.unlink()
   prefs=profile/'preferences.json'
   original=prefs.read_bytes() if prefs.exists() else None
-  subprocess.run([str(work/'Mono.exe')]+(['--private'] if private else []),cwd=work,check=True,timeout=80 if "--store" in sys.argv else 45)
+  subprocess.run([str(work/'Mono.exe')]+(['--private'] if private else []),cwd=work,check=True,timeout=240 if "--store" in sys.argv else 45)
   results=json.loads(report.read_text('utf8'))
   print(results,flush=True)
   assert results['ok'] and results['incognito']==private

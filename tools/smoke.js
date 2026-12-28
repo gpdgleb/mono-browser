@@ -76,17 +76,17 @@ async function until(predicate,label){
       closeTab(active);extCommand('remove',ext.id);await until(()=>!state(),'extension remove');
     }
     if(testStore&&!incognito){
-      const key='eimadpbcbfnmbkopoojfekhnkhdbieeh';
+      const key=testAdblock?'gighmmpiobklfepjocnamgkkbiglidom':'eimadpbcbfnmbkopoojfekhnkhdbieeh';
       action('extensions').click();
       const storeLink=[...document.querySelectorAll('#items button')].find(b=>b.textContent==='Открыть Chrome Web Store');
       assert(storeLink&&storeLink.getBoundingClientRect().height>0,'Store menu button visible');
       const countBefore=tabs.length;
       storeLink.click();
       await until(()=>tabs.length===countBefore+1&&!panel&&!active.busy&&active.url.startsWith('https://chromewebstore.google.com/category/extensions')&&active.title,'Store menu navigation');
-      visit('https://chromewebstore.google.com/detail/dark-reader/'+key);
+      visit('https://chromewebstore.google.com/detail/'+(testAdblock?'adblock':'dark-reader')+'/'+key);
       await until(()=>!$('#install-store').hidden&&!active.busy,'Store page');
       $('#install-store').click();
-      for(let i=0;storeBusy&&i<160;i++)await delay(100);
+      for(let i=0;storeBusy&&i<2000;i++)await delay(100);
       await until(()=>extensions.some(e=>e.enabled&&e.id===key),'Store install '+$('#toast').textContent);
       assert($('#install-store').disabled,'Store installed');
       closeTab(active);extCommand('remove',key);

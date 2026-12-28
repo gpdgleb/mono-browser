@@ -8,7 +8,7 @@ use rsa::{
 };
 use spki::DecodePublicKey;
 use std::{
-    io::{self, Read},
+    io::Read,
     os::windows::process::CommandExt,
     process::{Command, Stdio},
 };
@@ -119,11 +119,13 @@ fn verify(data: &[u8], requested: &str) -> Option<(usize, String)> {
     }
     Some((off, developer?))
 }
-pub fn fetch(id: &str) -> io::Result<(Vec<u8>, String)> {
+const MAX_CRX: u64 = 128 << 20;
+const TOO_LARGE: &str = "Пакет расширения больше 128 МиБ.";
+pub fn fetch(id: &str) -> Result<(Vec<u8>, String), &'static str> {
+    let unavailable = "Не удалось запустить curl.exe в Windows.";
     let url=format!("https://clients2.google.com/service/update2/crx?response=redirect&prodversion=145.0.0.0&acceptformat=crx3&x=id%3D{id}%26uc");
-    let curl =
-        std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or(io::ErrorKind::NotFound)?)
-            .join("System32/curl.exe");
+    let curl = std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or(unavailable)?)
+        .join("System32/curl.exe");
     let mut child = Command::new(curl)
         .args([
             "-q",
@@ -133,27 +135,40 @@ pub fn fetch(id: &str) -> io::Result<(Vec<u8>, String)> {
             "=https",
             "-fsSL",
             "--max-time",
-            "60",
+            "180",
             "--max-redirs",
             "5",
             "--max-filesize",
-            "33554432",
+            &MAX_CRX.to_string(),
             &url,
         ])
         .creation_flags(0x08000000)
         .stdout(Stdio::piped())
-        .spawn()?;
+        .spawn()
+        .map_err(|_| unavailable)?;
     let mut bytes = Vec::new();
     let read = child
         .stdout
         .take()
         .unwrap()
-        .take(33554433)
+        .take(MAX_CRX + 1)
         .read_to_end(&mut bytes);
-    if !child.wait()?.success() || read? > 33554432 {
-        return Err(io::ErrorKind::InvalidData.into());
+    let network = "Сбой загрузки из Google. Проверьте подключение.";
+    let status = child.wait().map_err(|_| network)?;
+    if bytes.len() as u64 > MAX_CRX || status.code() == Some(63) {
+        return Err(TOO_LARGE);
     }
-    let (off, key) = verify(&bytes, id).ok_or(io::ErrorKind::InvalidData)?;
+    read.map_err(|_| network)?;
+    match status.code() {
+        Some(0) => (),
+        Some(28) => return Err("Время загрузки истекло. Повторите попытку."),
+        Some(22) => return Err("Google отклонил запрос на скачивание."),
+        _ => return Err(network),
+    }
+    if bytes.is_empty() {
+        return Err("Google не вернул пакет расширения.");
+    }
+    let (off, key) = verify(&bytes, id).ok_or("Ошибка проверки подписи или ID расширения.")?;
     bytes.drain(..off);
     Ok((bytes, key))
 }

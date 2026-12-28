@@ -8,7 +8,7 @@ $dest="$dir\app"
 $src=Get-Content target\Updater.cs -Encoding utf8 -Raw
 $src=$src.Replace('Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MonoBrowser")',('@"'+$dir+'"'))
 $src=$src.Replace('Check(args.Length==0?GitHub:args[0]);','Check("");')
-$src=$src.Replace('new Version("0.7.2")','new Version("0.6.0")')
+$src=$src.Replace('new Version("0.7.3")','new Version("0.6.0")')
 $src=$src.Replace('/SP-','/SP- /NOICONS /TASKS=\"\" /DIR=\"'+$dest.Replace('\','\\')+'\"')
 $src | Set-Content "$dir\test.cs" -Encoding utf8BOM
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 "/out:$dir\test.exe" "$dir\test.cs"
@@ -19,8 +19,8 @@ function Invoke-MonoUpdateTest([string]$Expected){
     Write-Host $msg
     if($p.ExitCode -ne 0 -or !$msg.Contains($Expected)){throw 'Update check failed'}
 }
-$setup='Mono-Setup-0.7.2-x64.exe'
-(Get-Content latest.txt).Replace('0.7.2','5.0.0') | Set-Content "$inbox\latest.txt" -Encoding ascii
+$setup='Mono-Setup-0.7.3-x64.exe'
+(Get-Content latest.txt).Replace('0.7.3','5.0.0') | Set-Content "$inbox\latest.txt" -Encoding ascii
 Invoke-MonoUpdateTest 'Подпись'
 Copy-Item latest.txt $inbox -Force
 'corrupt' | Set-Content "$inbox\$setup"

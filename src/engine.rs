@@ -170,7 +170,7 @@ pub struct Browser {
     store: Option<(
         Id,
         String,
-        std::thread::JoinHandle<std::io::Result<crate::extensions::Pending>>,
+        std::thread::JoinHandle<std::result::Result<crate::extensions::Pending, &'static str>>,
     )>,
     folder: PathBuf,
 }
@@ -568,10 +568,10 @@ impl Browser {
     pub unsafe fn handle(&mut self, event: Event) -> Result<()> {
         if matches!(&event, Event::Tick) && self.store.as_ref().is_some_and(|s| s.2.is_finished()) {
             let (id, expected, job) = self.store.take().unwrap();
-            let result = job.join().ok().and_then(|r| r.ok());
+            let result = job.join().unwrap_or(Err("Проверка расширения прервана."));
             if self.active != id || self.current_store_id().as_deref() != Some(&expected) {
                 self.post(json!({"event":"storeCancel"}));
-            } else if let Some(ready) = result {
+            } else if let Ok(ready) = result {
                 if crate::extensions::from_store(
                     self.hwnd,
                     &self.views[&0].web,
@@ -582,8 +582,8 @@ impl Browser {
                 {
                     self.post(json!({"event":"extDone","ok":false}));
                 }
-            } else {
-                self.post(json!({"event":"storeError"}));
+            } else if let Err(message) = result {
+                self.post(json!({"event":"storeError","message":message}));
             }
         }
         match event {

@@ -304,7 +304,7 @@ function sidebar(){
     para('JPG, PNG или WebP до 20 МБ. Изображение станет чёрно-белым и появится слева.');
     line();
     para('Перетащите ярлык мышью или используйте Shift и стрелки ← →. Правый щелчок открывает редактирование.');
-    line();para('Mono 0.7.2  ·  Rust + WebView2');
+    line();para('Mono 0.7.3  ·  Rust + WebView2');
     if(updates){
       add('restore','Автообновление',prefs.autoUpdate?'Вкл.':'Выкл.',()=>{prefs.autoUpdate=!prefs.autoUpdate;save();sidebar()});
       if(prefs.autoUpdate){
